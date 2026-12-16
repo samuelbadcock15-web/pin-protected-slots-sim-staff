@@ -2395,57 +2395,71 @@ function createInitialExcludedRecords() {
           const t = tasks.find(x => !x.resolved) || tasks[0];
           const checkedLabel = getProfileDisplayLabel(t.checkedInProfile, t.isGuest);
           ctx.fillStyle = 'rgba(127, 29, 29, 0.85)';
-          ctx.fillRect(bodyX, bodyY, bodyW, 74);
+          ctx.fillRect(bodyX, bodyY, bodyW, 70);
           ctx.fillStyle = '#fef2f2';
           ctx.font = 'bold 18px monospace';
           ctx.textAlign = 'left';
-          ctx.fillText(`ROUTINE CHECK — SLOT #0${t.slotNumber} (PIN ${t.pin})`, bodyX + 14, bodyY + 26);
+          ctx.fillText(`ROUTINE CHECK — SLOT #0${t.slotNumber} (PIN ${t.pin})`, bodyX + 14, bodyY + 25);
           ctx.font = '15px sans-serif';
-          ctx.fillText('Ask name -> Thank you -> "Do you have any photo ID on you today please sir?"', bodyX + 14, bodyY + 54);
+          ctx.fillText('Ask name -> Thank you -> "Do you have any photo ID on you today please sir?"', bodyX + 14, bodyY + 51);
 
-          drawPortraitOnCanvas(ctx, bodyX + 18, bodyY + 88, 96, t.checkedInProfile);
+          drawPortraitOnCanvas(ctx, bodyX + 18, bodyY + 82, 92, t.checkedInProfile);
           ctx.fillStyle = '#f8fafc';
           ctx.font = 'bold 18px sans-serif';
-          ctx.fillText(`System Check-In Photo: ${checkedLabel}`, bodyX + 132, bodyY + 120);
+          ctx.fillText(`System Check-In Photo: ${checkedLabel}`, bodyX + 128, bodyY + 112);
           ctx.fillStyle = '#fde68a';
           ctx.font = '15px sans-serif';
-          ctx.fillText('Look over at the machine on the floor to compare against the person seated.', bodyX + 132, bodyY + 148);
+          ctx.fillText('Look over at the machine on the floor to compare against the person seated.', bodyX + 128, bodyY + 138);
           ctx.fillStyle = '#94a3b8';
           ctx.font = '14px sans-serif';
-          ctx.fillText(`Reference traits: ${t.checkedInProfile.eyeLabel} • ${t.checkedInProfile.markLabel}`, bodyX + 132, bodyY + 172);
+          ctx.fillText(`Reference traits: ${t.checkedInProfile.eyeLabel} • ${t.checkedInProfile.markLabel}`, bodyX + 128, bodyY + 162);
 
           drawPcButton(
             ctx,
             bodyX,
-            bodyY + 200,
+            bodyY + 194,
             bodyW,
-            48,
+            40,
+            '✅ Looks Fine / All Clear -> Mark Matched & Keep Playing',
+            '#10b981',
+            '#021a11',
+            '#6ee7b7',
+            'clearInvestigateFine',
+            t.id,
+            15
+          );
+          drawPcButton(
+            ctx,
+            bodyX,
+            bodyY + 240,
+            bodyW,
+            40,
             '🪪 Photo ID Shown -> Place Account on Hold (Up to 48h) & Offer Guest Check-In',
             '#d97706',
             '#1c1002',
             '#fde68a',
             'completeRoutineHold',
             { taskId: t.id, hadPhotoId: true },
-            16
+            15
           );
           drawPcButton(
             ctx,
             bodyX,
-            bodyY + 256,
+            bodyY + 286,
             bodyW,
-            48,
+            40,
             '🚫 No Photo ID -> Place Account on Hold (Up to 48h) & Offer Guest Check-In',
             '#dc2626',
             '#ffffff',
             '#fca5a5',
             'completeRoutineHold',
             { taskId: t.id, hadPhotoId: false },
-            16
+            15
           );
           ctx.fillStyle = '#94a3b8';
           ctx.font = '14px sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText('If asked "What about my account?": explain we need up to 48 hours to look into the image mismatch.', bodyX + 6, bodyY + 330);
+          ctx.fillText('If asked "What about my account?": explain we need up to 48 hours to look into the image mismatch.', bodyX + 6, bodyY + 344);
         } else if (tasks.length === 0) {
           ctx.fillStyle = '#111b2e';
           ctx.fillRect(bodyX, bodyY, bodyW, 112);
@@ -3322,148 +3336,152 @@ function handle3dPcMonitorTap(hit) {
     }
 
     function executePcActionAtCoords(px, py) {
-      for (let i = pcHitBoxes.length - 1; i >= 0; i--) {
-        const box = pcHitBoxes[i];
-        if (px >= box.x && px <= box.x + box.w && py >= box.y && py <= box.y + box.h) {
-          const act = box.action;
-          const pay = box.payload;
+  for (let i = pcHitBoxes.length - 1; i >= 0; i--) {
+    const box = pcHitBoxes[i];
+    if (px >= box.x && px <= box.x + box.w && py >= box.y && py <= box.y + box.h) {
+      const act = box.action;
+      const pay = box.payload;
 
-          if (act === 'exitPc') {
-            exitPcView();
-            return;
-          }
-          if (act === 'switchTab') {
-            sfxClick();
-            state.pcActiveTab = pay;
-            state.staffCheckModalStep = 'intro';
-            if (pay === 'newreg') {
-              promptMemberRegDetailsDialogueIfNeeded();
-            }
-            drawReceptionPcScreen();
-            return;
-          }
-          if (act === 'cycleSearchField') {
-            sfxClick();
-            const candidates = state.registeredMembers.map(m =>
-              pay === 'nameOrUser' ? m.name : (pay === 'memberNumber' ? m.memberNumber : m.dob)
-            );
-            const curVal = state.memberSearch[pay] || '';
-            const idx = candidates.indexOf(curVal);
-            state.memberSearch[pay] = (idx + 1 < candidates.length) ? candidates[idx + 1] : '';
-            drawReceptionPcScreen();
-            return;
-          }
-          if (act === 'runMemberSearchFind') {
-            runMemberSearchFind();
-            return;
-          }
-          if (act === 'clearMemberSearch') {
-            clearMemberSearch();
-            return;
-          }
-          if (act === 'openMemberProfile') {
-            openMemberProfile(pay);
-            return;
-          }
-          if (act === 'closeMemberProfile') {
-            sfxClick();
-            state.openedMemberId = null;
-            drawReceptionPcScreen();
-            return;
-          }
-          if (act === 'switchMemberSubTab') {
-            sfxClick();
-            state.memberProfileTab = pay;
-            if (state.evoucherFlow.memberId === state.openedMemberId) {
-              state.evoucherFlow.profileSubTab = pay;
-            }
-            drawReceptionPcScreen();
-            return;
-          }
-          if (act === 'toggleMemberListPortraitScramble') {
-            toggleMemberListPortraitScramble(pay);
-            return;
-          }
-          if (act === 'toggleOpenedProfilePortraitScramble') {
-            toggleOpenedProfilePortraitScramble(pay);
-            return;
-          }
-          if (act === 'clickAddPaymentUnderMember') {
-            clickAddPaymentUnderMember(pay);
-            return;
-          }
-          if (act === 'clickProcessCardTopUp') {
-            clickProcessCardTopUp(pay);
-            return;
-          }
-          if (act === 'verifyEvoucherAndCardholder') {
-            verifyEvoucherAndCardholder(pay);
-            return;
-          }
-          if (act === 'processMemberEvoucher') {
-            processMemberEvoucher(pay);
-            return;
-          }
-          if (act === 'guestTakePhoto') {
-            clickGuestTakePhoto();
-            return;
-          }
-          if (act === 'guestPrintPin') {
-            clickGuestPrintPin();
-            return;
-          }
-          if (act === 'taskMatch') {
-            resolveTaskVisualMatch(pay);
-            return;
-          }
-          if (act === 'taskInvestigate') {
-            startTaskInvestigate(pay);
-            return;
-          }
-          if (act === 'completeRoutineHold') {
-            completeStaffRoutineHold(pay.taskId, pay.hadPhotoId);
-            return;
-          }
-          if (act === 'setExDuration') {
-            setExclusionDurationChoice(pay);
-            return;
-          }
-          if (act === 'hitSelfExclude') {
-            hitSelfExcludeButton();
-            return;
-          }
-          if (act === 'agreeExTerms') {
-            if (state.selfExcludeFlow.coolingOffApplied || state.selfExcludeFlow.customerAnswer === null || state.selfExcludeFlow.deciding || state.selfExcludeFlow.customerAnswer !== Boolean(pay)) {
-              sfxBlocked();
-              return;
-            }
-            customerAgreeTerms(pay);
-            return;
-          }
-          if (act === 'toggleScrambleExcludedPhoto') {
-            toggleScrambleExcludedPhoto(pay);
-            return;
-          }
-          if (act === 'regPhoto') {
-            takeMemberRegPhoto();
-            return;
-          }
-          if (act === 'regShowTerms') {
-            showMemberRegTerms();
-            return;
-          }
-          if (act === 'regTermsDecision') {
-            if (state.memberRegFlow.customerAnswer === null || state.memberRegFlow.deciding || state.memberRegFlow.customerAnswer !== Boolean(pay)) {
-              sfxBlocked();
-              return;
-            }
-            respondMemberTermsDecision(pay);
-            return;
-          }
+      if (act === 'exitPc') {
+        exitPcView();
+        return;
+      }
+      if (act === 'switchTab') {
+        sfxClick();
+        state.pcActiveTab = pay;
+        state.staffCheckModalStep = 'intro';
+        if (pay === 'newreg') {
+          promptMemberRegDetailsDialogueIfNeeded();
         }
+        drawReceptionPcScreen();
+        return;
+      }
+      if (act === 'cycleSearchField') {
+        sfxClick();
+        const candidates = state.registeredMembers.map(m =>
+          pay === 'nameOrUser' ? m.name : (pay === 'memberNumber' ? m.memberNumber : m.dob)
+        );
+        const curVal = state.memberSearch[pay] || '';
+        const idx = candidates.indexOf(curVal);
+        state.memberSearch[pay] = (idx + 1 < candidates.length) ? candidates[idx + 1] : '';
+        drawReceptionPcScreen();
+        return;
+      }
+      if (act === 'runMemberSearchFind') {
+        runMemberSearchFind();
+        return;
+      }
+      if (act === 'clearMemberSearch') {
+        clearMemberSearch();
+        return;
+      }
+      if (act === 'openMemberProfile') {
+        openMemberProfile(pay);
+        return;
+      }
+      if (act === 'closeMemberProfile') {
+        sfxClick();
+        state.openedMemberId = null;
+        drawReceptionPcScreen();
+        return;
+      }
+      if (act === 'switchMemberSubTab') {
+        sfxClick();
+        state.memberProfileTab = pay;
+        if (state.evoucherFlow.memberId === state.openedMemberId) {
+          state.evoucherFlow.profileSubTab = pay;
+        }
+        drawReceptionPcScreen();
+        return;
+      }
+      if (act === 'toggleMemberListPortraitScramble') {
+        toggleMemberListPortraitScramble(pay);
+        return;
+      }
+      if (act === 'toggleOpenedProfilePortraitScramble') {
+        toggleOpenedProfilePortraitScramble(pay);
+        return;
+      }
+      if (act === 'clickAddPaymentUnderMember') {
+        clickAddPaymentUnderMember(pay);
+        return;
+      }
+      if (act === 'clickProcessCardTopUp') {
+        clickProcessCardTopUp(pay);
+        return;
+      }
+      if (act === 'verifyEvoucherAndCardholder') {
+        verifyEvoucherAndCardholder(pay);
+        return;
+      }
+      if (act === 'processMemberEvoucher') {
+        processMemberEvoucher(pay);
+        return;
+      }
+      if (act === 'guestTakePhoto') {
+        clickGuestTakePhoto();
+        return;
+      }
+      if (act === 'guestPrintPin') {
+        clickGuestPrintPin();
+        return;
+      }
+      if (act === 'clearInvestigateFine') {
+        state.staffCheckModalStep = 'intro';
+        resolveTaskVisualMatch(pay);
+        return;
+      }
+      if (act === 'taskMatch') {
+        resolveTaskVisualMatch(pay);
+        return;
+      }
+      if (act === 'taskInvestigate') {
+        startTaskInvestigate(pay);
+        return;
+      }
+      if (act === 'completeRoutineHold') {
+        completeStaffRoutineHold(pay.taskId, pay.hadPhotoId);
+        return;
+      }
+      if (act === 'setExDuration') {
+        setExclusionDurationChoice(pay);
+        return;
+      }
+      if (act === 'hitSelfExclude') {
+        hitSelfExcludeButton();
+        return;
+      }
+      if (act === 'agreeExTerms') {
+        if (state.selfExcludeFlow.coolingOffApplied || state.selfExcludeFlow.customerAnswer === null || state.selfExcludeFlow.deciding || state.selfExcludeFlow.customerAnswer !== Boolean(pay)) {
+          sfxBlocked();
+          return;
+        }
+        customerAgreeTerms(pay);
+        return;
+      }
+      if (act === 'toggleScrambleExcludedPhoto') {
+        toggleScrambleExcludedPhoto(pay);
+        return;
+      }
+      if (act === 'regPhoto') {
+        takeMemberRegPhoto();
+        return;
+      }
+      if (act === 'regShowTerms') {
+        showMemberRegTerms();
+        return;
+      }
+      if (act === 'regTermsDecision') {
+        if (state.memberRegFlow.customerAnswer === null || state.memberRegFlow.deciding || state.memberRegFlow.customerAnswer !== Boolean(pay)) {
+          sfxBlocked();
+          return;
+        }
+        respondMemberTermsDecision(pay);
+        return;
       }
     }
-
+  }
+}
     // Lighting
     scene.add(new THREE.HemisphereLight(0x93c5fd, 0x1e293b, 0.95));
     const sunLight = new THREE.DirectionalLight(0xfffbeb, 0.85);
