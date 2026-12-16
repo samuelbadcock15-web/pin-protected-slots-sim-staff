@@ -4650,9 +4650,10 @@ function handle3dPcMonitorTap(hit) {
       cust.requestTriggered = true;
       if (!cust.lockedRequest) {
         cust.requestCycleTimer = 0.22;
-        cust.requestCycleIndex = 0;
-        cust.drinkCycleTimer = 0.22;
-        cust.drinkCycleIndex = 0;
+cust.requestCycleIndex = 0;
+cust.cycleTargetTicks = 5 + Math.floor(Math.random() * 5);
+cust.drinkCycleTimer = 0.22;
+cust.drinkCycleIndex = 0;
       }
       state.inspectedCustomerId = cust.id;
       updateHud();
@@ -4801,12 +4802,16 @@ function handle3dPcMonitorTap(hit) {
   if (cust.requestCycleTimer > 0) return;
 
   if (!cust.lockedRequest) {
+    if (!cust.cycleTargetTicks) {
+      cust.cycleTargetTicks = 5 + Math.floor(Math.random() * 5);
+    }
     cust.requestCycleTimer = 0.22;
     const opt = REQUEST_CYCLE_OPTIONS[cust.requestCycleIndex % REQUEST_CYCLE_OPTIONS.length];
     cust.requestCycleIndex++;
 
-    if (cust.requestCycleIndex >= 5) {
+    if (cust.requestCycleIndex >= cust.cycleTargetTicks) {
       cust.lockedRequest = opt;
+      cust.cycleTargetTicks = null;
       state.inspectedCustomerId = cust.id;
       sfxClick();
       if (opt === 'Hot Drink') {
@@ -4835,7 +4840,7 @@ function handle3dPcMonitorTap(hit) {
         pourTimer: 0,
         sipTimer: 0
       };
-sfxSuccess();
+      sfxSuccess();
       logStaffNotification('COFFEE ORDER LOCKED', `${cust.name} wants a ${dOpt.name} at reception.`, 'amber');
       drawReceptionPcScreen();
       syncCoffeeServiceVisuals();
@@ -4846,7 +4851,6 @@ sfxSuccess();
     syncRpgDialogueDom();
   }
 }
-
     function askAnythingElseAfterCoffee(custId) {
       const cust = state.floorCustomers.find(c => c.id === custId);
       if (!cust) return;
