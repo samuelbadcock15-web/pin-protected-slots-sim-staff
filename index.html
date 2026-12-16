@@ -219,35 +219,6 @@
     /* ==========================================================================
 2. TOP HUD BAR (QUICK GLANCE: MONITOR <-> CUSTOMER)
        ========================================================================== */
-    .hud-top {
-      position: fixed;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      z-index: 25;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between; /* Changed from flex-end */
-      gap: 8px;
-      pointer-events: none;
-    }
-
-    .hud-card {
-      pointer-events: auto;
-      background: var(--bg-glass);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 7px 11px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-    }
-
     .hud-pill-btn {
       background: rgba(30, 41, 59, 0.95);
       border: 1px solid var(--border-subtle);
@@ -261,6 +232,26 @@
       align-items: center;
       gap: 5px;
       transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .hud-pill-btn:hover {
+      border-color: var(--amber);
+    }
+
+    .hud-pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .hud-pill-btn.amber {
+      background: linear-gradient(135deg, var(--amber), #d97706);
+      color: #1c1002;
+      border: none;
+    }
+
+    .hud-pill-btn.cyan {
+      background: linear-gradient(135deg, var(--cyan), #0284c7);
+      color: #03151c;
+      border: none;
     }
 
     .hud-pill-btn:hover {
@@ -732,6 +723,10 @@
 
   <!-- TOP HUD (MONITOR & CUSTOMER QUICK-GLANCE CONTROLS) -->
   <header class="hud-top">
+    <div class="hud-card">
+      <a href="https://pin-gated-slots-faq-sim.onrender.com/" class="hud-pill-btn">🏠 Home</a>
+    </div>
+
     <div class="hud-card">
       <button class="hud-pill-btn cyan" id="glanceCustomerBtn" onclick="triggerOrTalkToDeskCustomer()">👤 Talk to Customer</button>
       <button class="hud-pill-btn" onclick="openPenumbraExeModal()">🪟 PenumbraOS.exe</button>
