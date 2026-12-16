@@ -219,6 +219,35 @@
     /* ==========================================================================
 2. TOP HUD BAR (QUICK GLANCE: MONITOR <-> CUSTOMER)
        ========================================================================== */
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-card {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 5px 7px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    a.hud-pill-btn {
+      text-decoration: none;
+    }
     .hud-pill-btn {
       background: rgba(30, 41, 59, 0.95);
       border: 1px solid var(--border-subtle);
