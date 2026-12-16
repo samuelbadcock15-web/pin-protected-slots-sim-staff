@@ -4697,7 +4697,7 @@ cust.drinkCycleIndex = 0;
         }
       }
 
-      if (isGuest) {
+     if (isGuest) {
         const excludedHit = findSelfExclusionMatch({ profile: cust.profile });
         if (excludedHit) {
           blockGuestCheckInDueToExclusion(cust, excludedHit, 'Guest Check-In');
@@ -4721,6 +4721,7 @@ cust.drinkCycleIndex = 0;
           memRec = createMemberRecordFromProfile(cust.profile, '10:08:51', false);
           state.registeredMembers.unshift(memRec);
         }
+        memRec.evoucher = null;
         cust.accountType = 'member';
         cust.memberRecordId = memRec.id;
         state.memberTopUpFlow = {
@@ -5872,31 +5873,57 @@ cust.drinkCycleIndex = 0;
     }
 
     function renderChipPinDialogueSteps(optsEl, speechEl, hintEl, cust, topFlow) {
-      const memRec = state.registeredMembers.find(m => m.id === topFlow.memberId) ||
-        state.registeredMembers.find(m => m.id === cust.memberRecordId) ||
-        state.registeredMembers[0];
+  const memRec = state.registeredMembers.find(m => m.id === topFlow.memberId) ||
+    state.registeredMembers.find(m => m.id === cust.memberRecordId) ||
+    state.registeredMembers[0];
 
-      if (!topFlow.addPaymentClicked) {
-        speechEl.textContent = `"Yes please—I'd like to deposit £100 via card onto my account."`;
-        hintEl.textContent = `Open ${memRec ? memRec.name : cust.name}'s profile on Members -> click ADD PAYMENT (£100.00).`;
-      } else if (!topFlow.askedInsertCardPin) {
-        speechEl.textContent = `"Here's my physical bank card—ready whenever the Chip & PIN terminal is set."`;
-        const btn = document.createElement('button');
-        btn.className = 'rpg-option-btn green-highlight';
-        btn.innerHTML = `<span class="rpg-option-key">1</span><span>"No problem—please insert your card into the Chip &amp; PIN terminal on the desk and enter your PIN."</span>`;
-        btn.onclick = () => staffAskCustomerInsertCardAndPin(cust.id);
-        optsEl.appendChild(btn);
-        currentRpgOptionHandlers = [() => staffAskCustomerInsertCardAndPin(cust.id)];
-        hintEl.textContent = `Ask ${cust.name} to insert their card and enter their PIN on the desk Chip & PIN terminal.`;
-      } else if (!topFlow.paymentProcessed) {
-        speechEl.textContent = `"I've inserted my card and entered my PIN on the terminal."`;
-        hintEl.textContent = `Chip & PIN terminal shows PIN: **** OK — click PROCESS £100.00 PAYMENT on Penumbra OS.`;
-      } else {
-        speechEl.textContent = `"Cheers—I can see the £100.00 credited and I've got my session PIN (${topFlow.sessionPinIssued || cust.pin}). Heading over to Slot #0${cust.slotNumber} to have a good play!"`;
-        hintEl.textContent = `${cust.name} is playing Slot #0${cust.slotNumber}, will win £100.00, and will join the back of the queue with a £200.00 eVoucher.`;
-      }
-    }
+  if (memRec && memRec.evoucher && memRec.evoucher.status === 'Processing Payout') {
+    speechEl.textContent = `"Thanks for processing that £200.00 payout for me!"`;
+    const btn = document.createElement('button');
+    btn.className = 'rpg-option-btn green-highlight';
+    btn.innerHTML = `<span class="rpg-option-key">1</span><span>"No problem at all—have a great rest of your day!" (Customer leaves)</span>`;
+    btn.onclick = () => completeEvoucherCustomerDeparture(cust.id);
+    optsEl.appendChild(btn);
+    currentRpgOptionHandlers = [() => completeEvoucherCustomerDeparture(cust.id)];
+    hintEl.textContent = `Payout is already Processing Payout — click option 1 to clear ${cust.name} from the desk.`;
+    return;
+  }
 
+  if (!topFlow.addPaymentClicked && memRec) {
+    speechEl.textContent = `"Yes please—I'd like to deposit £100 via card onto my account."`;
+    const btn = document.createElement('button');
+    btn.className = 'rpg-option-btn green-highlight';
+    btn.innerHTML = `<span class="rpg-option-key">1</span><span>Open £100.00 Card Top-Up (ADD PAYMENT) on ${escapeHtml(memRec.name)}'s profile</span>`;
+    btn.onclick = () => clickAddPaymentUnderMember(memRec.id);
+    optsEl.appendChild(btn);
+    currentRpgOptionHandlers = [() => clickAddPaymentUnderMember(memRec.id)];
+    hintEl.textContent = `Click option 1 (or ADD PAYMENT on the monitor) to start the £100.00 Chip & PIN top-up.`;
+    return;
+  }
+
+  if (!topFlow.askedInsertCardPin) {
+    speechEl.textContent = `"Here's my physical bank card—ready whenever the Chip & PIN terminal is set."`;
+    const btn = document.createElement('button');
+    btn.className = 'rpg-option-btn green-highlight';
+    btn.innerHTML = `<span class="rpg-option-key">1</span><span>"No problem—please insert your card into the Chip &amp; PIN terminal on the desk and enter your PIN."</span>`;
+    btn.onclick = () => staffAskCustomerInsertCardAndPin(cust.id);
+    optsEl.appendChild(btn);
+    currentRpgOptionHandlers = [() => staffAskCustomerInsertCardAndPin(cust.id)];
+    hintEl.textContent = `Ask ${cust.name} to insert their card and enter their PIN on the desk Chip & PIN terminal.`;
+  } else if (!topFlow.paymentProcessed && memRec) {
+    speechEl.textContent = `"I've inserted my card and entered my PIN on the terminal."`;
+    const btn = document.createElement('button');
+    btn.className = 'rpg-option-btn green-highlight';
+    btn.innerHTML = `<span class="rpg-option-key">1</span><span>Process £100.00 Card Payment for ${escapeHtml(memRec.name)}</span>`;
+    btn.onclick = () => clickProcessCardTopUp(memRec.id);
+    optsEl.appendChild(btn);
+    currentRpgOptionHandlers = [() => clickProcessCardTopUp(memRec.id)];
+    hintEl.textContent = `Chip & PIN terminal shows PIN: **** OK — click option 1 (or PROCESS on Penumbra OS).`;
+  } else {
+    speechEl.textContent = `"Cheers—I can see the £100.00 credited and I've got my session PIN (${topFlow.sessionPinIssued || cust.pin}). Heading over to Slot #0${cust.slotNumber} to have a good play!"`;
+    hintEl.textContent = `${cust.name} is playing Slot #0${cust.slotNumber}, will win £100.00, and will join the back of the queue with a £200.00 eVoucher.`;
+  }
+}
     function syncRpgDialogueDom() {
       const box = document.getElementById('rpgDialogueBox');
       const activeDesk = getActiveDeskCustomer();
