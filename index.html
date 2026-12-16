@@ -1103,27 +1103,8 @@
 }
 
 function createInitialExcludedRecords() {
-  return [
-    {
-      id: 'ex_init_vinny',
-      name: 'Vinny "The Clock" Moretti',
-      username: 'vinny.moretti',
-      dob: '04/02/1991',
-      phone: '07700 900***',
-      email: 'vinny.moretti@example.co.uk',
-      duration: '1 year',
-      excludedUntil: '11/12/2027',
-      channel: 'Mobile Phone',
-      staffName: null,
-      loggedAt: '09:15:02',
-      photoRevealed: false,
-      unscrambling: false,
-      unscrambleTimer: 0,
-      profile: { ...PERSON_PROFILES.vinny }
-    }
-  ];
+  return [];
 }
-
     function normalizeDigits(str) {
       return String(str || '').replace(/\D+/g, '');
     }
@@ -1263,28 +1244,6 @@ function createInitialExcludedRecords() {
     function getProfileDisplayLabel(profile, isGuest = false) {
       if (isGuest) return 'Anonymous Guest';
       return profile && profile.shortName ? profile.shortName : 'Customer';
-    }
-
-    function createInitialExcludedRecords() {
-      return [
-        {
-          id: 'ex_init_Vinny',
-          name: 'Vinny "The Clock" Moretti',
-          username: 'Vinny.Moretti',
-          dob: '04/02/1991',
-          phone: '07700 900***',
-          email: 'Vinny.Moretti@example.co.uk',
-          duration: '1 year',
-          excludedUntil: '11/12/2027',
-          channel: 'Mobile Phone',
-          staffName: null,
-          loggedAt: '09:15:02',
-          photoRevealed: false,
-          unscrambling: false,
-          unscrambleTimer: 0,
-          profile: { ...PERSON_PROFILES.Vinny }
-        }
-      ];
     }
 
     const spawnTimeouts = [];
@@ -4563,7 +4522,7 @@ function handle3dPcMonitorTap(hit) {
       const seqNum = state.floorCustomerCounter;
       const channels = ['desk', 'kiosk', 'desk', 'mobile'];
       const chosenChannel = channel || channels[(seqNum - 1) % channels.length];
-      const profileKeys = ['nadia', 'kalean', 'rory', 'dave'];
+      const profileKeys = ['marcus', 'maya', 'viktor', 'dante'];
       const chosenProfile = customSpec
         ? { ...customSpec }
         : { ...PERSON_PROFILES[profileKeys[(seqNum - 1) % profileKeys.length]] };
@@ -4831,68 +4790,62 @@ function handle3dPcMonitorTap(hit) {
       updateHud();
     }
 
-    function updateCustomerRequestCycling(cust, dt) {
-      if (!cust || cust.stage !== 'deskQueue' || !cust.atDeskFront || !cust.requestTriggered || cust.requestFulfilled) return;
-      const activeDesk = getActiveDeskCustomer();
-      if (!activeDesk || activeDesk.id !== cust.id) return;
+   function updateCustomerRequestCycling(cust, dt) {
+  if (!cust || cust.stage !== 'deskQueue' || !cust.atDeskFront || !cust.requestTriggered || cust.requestFulfilled) return;
+  const activeDesk = getActiveDeskCustomer();
+  if (!activeDesk || activeDesk.id !== cust.id) return;
 
-      if (cust.lockedRequest && (cust.lockedRequest !== 'Hot Drink' || cust.lockedDrink)) return;
+  if (cust.lockedRequest && (cust.lockedRequest !== 'Hot Drink' || cust.lockedDrink)) return;
 
-      cust.requestCycleTimer -= dt;
-      if (cust.requestCycleTimer > 0) return;
+  cust.requestCycleTimer -= dt;
+  if (cust.requestCycleTimer > 0) return;
 
-      if (!cust.lockedRequest) {
-        cust.requestCycleTimer = 0.22;
-        const opt = REQUEST_CYCLE_OPTIONS[cust.requestCycleIndex % REQUEST_CYCLE_OPTIONS.length];
-        cust.requestCycleIndex++;
+  if (!cust.lockedRequest) {
+    cust.requestCycleTimer = 0.22;
+    const opt = REQUEST_CYCLE_OPTIONS[cust.requestCycleIndex % REQUEST_CYCLE_OPTIONS.length];
+    cust.requestCycleIndex++;
 
-        const targetCat = cust.forcedCategory || null;
-        const shouldLand = targetCat
-          ? cust.requestCycleIndex >= 4
-          : cust.requestCycleIndex >= 5;
-
-        if (shouldLand) {
-          const finalReq = targetCat || opt;
-          cust.lockedRequest = finalReq;
-          state.inspectedCustomerId = cust.id;
-          sfxClick();
-          if (finalReq === 'Hot Drink') {
-            cust.drinkCycleIndex = 0;
-            cust.drinkCycleTimer = 0.22;
-          } else {
-            initializeFlowForRequest(cust, finalReq);
-          }
-        }
-      } else if (cust.lockedRequest === 'Hot Drink' && !cust.lockedDrink) {
-        cust.drinkCycleTimer -= dt;
-        if (cust.drinkCycleTimer > 0) return;
-        cust.drinkCycleTimer = 0.2;
-
-        const dOpt = COFFEE_MENU[cust.drinkCycleIndex % COFFEE_MENU.length];
-        cust.drinkCycleIndex++;
-        if (cust.drinkCycleIndex >= 8) {
-          cust.lockedDrink = dOpt.name;
-          state.inspectedCustomerId = cust.id;
-          state.activeCoffeeOrder = {
-            customerId: cust.id,
-            customerName: cust.name,
-            requestedCategory: 'Hot Drink',
-            drinkName: dOpt.name,
-            status: 'choosingDrink',
-            pourTimer: 0,
-            sipTimer: 0
-          };
-          sfxSuccess();
-          logStaffNotification('COFFEE ORDER LOCKED', `${cust.name} wants a ${dOpt.name} at reception.`, 'amber');
-          drawReceptionPcScreen();
-          syncCoffeeServiceVisuals();
-        }
-      }
-
-      if (state.inspectedCustomerId === cust.id) {
-        syncRpgDialogueDom();
+    if (cust.requestCycleIndex >= 5) {
+      cust.lockedRequest = opt;
+      state.inspectedCustomerId = cust.id;
+      sfxClick();
+      if (opt === 'Hot Drink') {
+        cust.drinkCycleIndex = 0;
+        cust.drinkCycleTimer = 0.22;
+      } else {
+        initializeFlowForRequest(cust, opt);
       }
     }
+  } else if (cust.lockedRequest === 'Hot Drink' && !cust.lockedDrink) {
+    cust.drinkCycleTimer -= dt;
+    if (cust.drinkCycleTimer > 0) return;
+    cust.drinkCycleTimer = 0.2;
+
+    const dOpt = COFFEE_MENU[cust.drinkCycleIndex % COFFEE_MENU.length];
+    cust.drinkCycleIndex++;
+    if (cust.drinkCycleIndex >= 8) {
+      cust.lockedDrink = dOpt.name;
+      state.inspectedCustomerId = cust.id;
+      state.activeCoffeeOrder = {
+        customerId: cust.id,
+        customerName: cust.name,
+        requestedCategory: 'Hot Drink',
+        drinkName: dOpt.name,
+        status: 'choosingDrink',
+        pourTimer: 0,
+        sipTimer: 0
+      };
+sfxSuccess();
+      logStaffNotification('COFFEE ORDER LOCKED', `${cust.name} wants a ${dOpt.name} at reception.`, 'amber');
+      drawReceptionPcScreen();
+      syncCoffeeServiceVisuals();
+    }
+  }
+
+  if (state.inspectedCustomerId === cust.id) {
+    syncRpgDialogueDom();
+  }
+}
 
     function askAnythingElseAfterCoffee(custId) {
       const cust = state.floorCustomers.find(c => c.id === custId);
@@ -5307,7 +5260,7 @@ function handle3dPcMonitorTap(hit) {
           loggedAt: nowTime(),
           photoRevealed: false,
           unscrambling: false,
-          profile: cust ? { ...cust.profile } : { ...PERSON_PROFILES.kalean }
+          profile: cust ? { ...cust.profile } : { ...PERSON_PROFILES.marcus }
         });
         logStaffNotification('EXCLUSION AGREEMENT PRINTED', `${entryName} agreed (${durLabel}) via Reception Desk • Staff Member: ${STAFF_NAME}. Printed agreement & added to Self-Excluded.`, 'green');
         if (cust) {
@@ -5360,7 +5313,7 @@ function handle3dPcMonitorTap(hit) {
       const activeCust = state.floorCustomers.find(c => c.id === r.customerId) ||
         getActiveDeskCustomer() ||
         state.floorCustomers[0];
-      r.capturedProfile = activeCust ? { ...activeCust.profile } : { ...PERSON_PROFILES.nadia };
+      r.capturedProfile = activeCust ? { ...activeCust.profile } : { ...PERSON_PROFILES.marcus };
       r.photoTaken = true;
       r.askedIdAfterConflict = false;
       r.idRouletteRunning = false;
@@ -5726,7 +5679,7 @@ function handle3dPcMonitorTap(hit) {
           timeOpened: nowTime(),
           balancePounds: 0.00,
           photoRevealed: false,
-          profile: r.capturedProfile ? { ...r.capturedProfile } : { ...PERSON_PROFILES.nadia },
+          profile: r.capturedProfile ? { ...r.capturedProfile } : { ...PERSON_PROFILES.marcus },
           evoucher: null,
           transactions: []
         };
@@ -5771,7 +5724,7 @@ function handle3dPcMonitorTap(hit) {
       }
 
       sfxShutter();
-      g.capturedProfile = activeGuestCust ? { ...activeGuestCust.profile } : { ...PERSON_PROFILES.nadia };
+      g.capturedProfile = activeGuestCust ? { ...activeGuestCust.profile } : { ...PERSON_PROFILES.marcus };
       g.photoReady = false;
       g.burstRunning = true;
       g.burstTicksRemaining = 7;
@@ -6698,8 +6651,8 @@ function handle3dPcMonitorTap(hit) {
           spawnCustomer(
             null,
             null,
-            doNaturalSwap ? PERSON_PROFILES.Viktor : null,
-            doNaturalSwap ? { willSwapAfterUnlock: true, swapCompanionProfile: PERSON_PROFILES.dave } : {}
+            doNaturalSwap ? PERSON_PROFILES.viktor : null,
+            doNaturalSwap ? { willSwapAfterUnlock: true, swapCompanionProfile: PERSON_PROFILES.dante } : {}
           );
         }
       }
@@ -6888,7 +6841,7 @@ function handle3dPcMonitorTap(hit) {
           c.timer -= dt;
           if (c.willSwapAfterUnlock && !c.swapTriggered && c.timer <= 1.2) {
             c.swapTriggered = true;
-            spawnFloorSwapCompanion(c.slotNumber, c.pin, c.profile, c.swapCompanionProfile || PERSON_PROFILES.dave, c.id);
+            spawnFloorSwapCompanion(c.slotNumber, c.pin, c.profile, c.swapCompanionProfile || PERSON_PROFILES.dante, c.id);
             logStaffNotification('FLOOR HANDOFF STARTING', `${c.profile.shortName} is stepping back from Slot #0${c.slotNumber} as another person walks over.`, 'amber');
           }
           if (c.timer <= 0) {
@@ -7304,38 +7257,38 @@ function handle3dPcMonitorTap(hit) {
       mmCtx.fill();
     }
 
-    function initStaffShift() {
-      clearTimeoutsList();
-      camYawOffset = 0;
-      clearFloorCustomers();
-      state.deskCycleIndex = 0;
-      player.position.set(STAFF_HOME_X, 0, STAFF_HOME_Z);
-      player.rotation.y = Math.PI / 2;
-      state.doorsOpen = true;
-      state.pcFocused = false;
-      state.pcPanYaw = 0;
-      state.pcPanPitch = 0;
-      state.pcActiveTab = 'checkin';
-      state.activeCoffeeOrder = null;
-      state.floorSpawnTimer = 7.5;
-      updateHud();
+   function initStaffShift() {
+  clearTimeoutsList();
+  camYawOffset = 0;
+  clearFloorCustomers();
+  state.deskCycleIndex = 0;
+  player.position.set(STAFF_HOME_X, 0, STAFF_HOME_Z);
+  player.rotation.y = Math.PI / 2;
+  state.doorsOpen = true;
+  state.pcFocused = false;
+  state.pcPanYaw = 0;
+  state.pcPanPitch = 0;
+  state.pcActiveTab = 'checkin';
+  state.activeCoffeeOrder = null;
+  state.floorSpawnTimer = 7.5;
+  updateHud();
 
-      spawnTimeouts.push(setTimeout(() => {
-        spawnCustomer('desk', 'Member Registration', PERSON_PROFILES.nadia, { preferredSlot: 2 });
-      }, 350));
+  spawnTimeouts.push(setTimeout(() => {
+    spawnCustomer('desk', null, PERSON_PROFILES.marcus, { preferredSlot: 2 });
+  }, 350));
 
-      spawnTimeouts.push(setTimeout(() => {
-        spawnCustomer('desk', 'Member Check-In & Top-Up', PERSON_PROFILES.kalean, { preferredSlot: 3 });
-      }, 1550));
+  spawnTimeouts.push(setTimeout(() => {
+    spawnCustomer('desk', null, PERSON_PROFILES.maya, { preferredSlot: 3 });
+  }, 1550));
 
-      spawnTimeouts.push(setTimeout(() => {
-        spawnCustomer('desk', 'Self-Exclude', PERSON_PROFILES.rory, { preferredSlot: 4 });
-      }, 2750));
+  spawnTimeouts.push(setTimeout(() => {
+    spawnCustomer('desk', null, PERSON_PROFILES.viktor, { preferredSlot: 4 });
+  }, 2750));
 
-      spawnTimeouts.push(setTimeout(() => {
-        spawnCustomer('mobile', null, PERSON_PROFILES.dave, { preferredSlot: 1 });
-      }, 3950));
-    }
+  spawnTimeouts.push(setTimeout(() => {
+    spawnCustomer('mobile', null, PERSON_PROFILES.dante, { preferredSlot: 1 });
+  }, 3950));
+}
 
     const clock = new THREE.Clock();
     let walkPhase = 0;
@@ -7468,6 +7421,7 @@ function handle3dPcMonitorTap(hit) {
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    initStaffShift();
     animate();
   </script>
 </body>
